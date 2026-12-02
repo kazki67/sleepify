@@ -23,4 +23,4 @@ Sleepify gets playback information from Windows media controls. It sends track m
 
 ## Build from source
 
-Install the .NET 10 SDK on Windows and run `dotnet run --project SleepTimer.csproj` from the repository folder. The bundled DM Sans fonts include their license in [Fonts/OFL.txt](Fonts/OFL.txt).
+Download and extract **Sleepify-2.0.0-source.zip** from Releases. Install the .NET 10 SDK on Windows and run `dotnet run --project SleepTimer.csproj` from the repository folder. The bundled DM Sans fonts include their license in `Fonts/OFL.txt` in the source archive.
