@@ -1,0 +1,662 @@
+<Window x:Class="SleepTimer.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Sleepify" Icon="Assets/bun.ico" Width="660" Height="640" MinWidth="480" MinHeight="595"
+        WindowStartupLocation="CenterScreen" WindowState="Maximized" Background="#121212" Foreground="{DynamicResource ThemeTextBrush}"
+        FontFamily="./Fonts/#DM Sans, Segoe UI" FontSize="14"
+        UseLayoutRounding="True">
+    <Window.Resources>
+        <SolidColorBrush x:Key="Accent" Color="#1ED760"/>
+        <SolidColorBrush x:Key="Muted" Color="#B3B3B3"/>
+        <SolidColorBrush x:Key="ThemeTextBrush" Color="#FFFFFF"/>
+        <SolidColorBrush x:Key="ThemeErrorBrush" Color="#FFA59B"/>
+        <Style x:Key="ThemeChoice" TargetType="MenuItem">
+            <Setter Property="Padding" Value="10,7"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="MenuItem">
+                        <Border x:Name="ThemeRow" Background="Transparent" CornerRadius="7" Padding="{TemplateBinding Padding}">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="30"/>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="20"/>
+                                </Grid.ColumnDefinitions>
+                                <Border Width="21" Height="17" HorizontalAlignment="Left" CornerRadius="5"
+                                        Background="{TemplateBinding Tag}" BorderBrush="{DynamicResource ThemeEdgeBrush}" BorderThickness="1"/>
+                                <ContentPresenter Grid.Column="1" ContentSource="Header" VerticalAlignment="Center" RecognizesAccessKey="True"/>
+                                <TextBlock x:Name="SelectedMark" Grid.Column="2" Text="&#x2713;" FontWeight="Bold"
+                                           HorizontalAlignment="Right" VerticalAlignment="Center" Visibility="Hidden"/>
+                            </Grid>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsHighlighted" Value="True">
+                                <Setter TargetName="ThemeRow" Property="Background" Value="{DynamicResource ThemeHoverBrush}"/>
+                            </Trigger>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="SelectedMark" Property="Visibility" Value="Visible"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="Button" TargetType="Button">
+            <Setter Property="Background" Value="{DynamicResource ThemeButtonBrush}"/>
+            <Setter Property="Foreground" Value="{DynamicResource ThemeTextBrush}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource ThemeEdgeBrush}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Padding" Value="14,0"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Surface" Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="8" Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"
+                                              RecognizesAccessKey="True"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Surface" Property="Background" Value="{DynamicResource ThemeHoverBrush}"/>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="Surface" Property="Opacity" Value="0.75"/>
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter TargetName="Surface" Property="Opacity" Value="0.48"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="PrimaryButton" TargetType="Button" BasedOn="{StaticResource Button}">
+            <Setter Property="Background" Value="{StaticResource Accent}"/>
+            <Setter Property="Foreground" Value="#000000"/>
+            <Setter Property="BorderBrush" Value="Transparent"/>
+            <Setter Property="MinWidth" Value="154"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Surface" Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="8" Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"
+                                              RecognizesAccessKey="True"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Surface" Property="Background" Value="#32E474"/>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="Surface" Property="Background" Value="#ACACAC"/>
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter TargetName="Surface" Property="Opacity" Value="0.48"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="Icon" TargetType="TextBlock">
+            <Setter Property="FontFamily" Value="Segoe MDL2 Assets"/>
+            <Setter Property="FontSize" Value="14"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+        </Style>
+
+        <Style x:Key="TimeField" TargetType="TextBox">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="Foreground" Value="{DynamicResource ThemeTextBrush}"/>
+            <Setter Property="BorderBrush" Value="Transparent"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="CaretBrush" Value="{DynamicResource ThemeTextBrush}"/>
+            <Setter Property="SelectionBrush" Value="#646464"/>
+            <Setter Property="FontFamily" Value="./Fonts/#DM Sans, Segoe UI"/>
+            <Setter Property="FontSize" Value="68"/>
+            <Setter Property="FontWeight" Value="Bold"/>
+            <Setter Property="Typography.NumeralAlignment" Value="Tabular"/>
+            <Setter Property="TextAlignment" Value="Center"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+            <Setter Property="MaxLength" Value="2"/>
+            <Setter Property="Height" Value="82"/>
+            <Setter Property="Padding" Value="0"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="TextBox">
+                        <Border x:Name="Surface" Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="10">
+                            <ScrollViewer x:Name="PART_ContentHost" Margin="0"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <MultiTrigger>
+                                <MultiTrigger.Conditions>
+                                    <Condition Property="IsReadOnly" Value="False"/>
+                                    <Condition Property="IsMouseOver" Value="True"/>
+                                </MultiTrigger.Conditions>
+                                <Setter TargetName="Surface" Property="Background" Value="{DynamicResource ThemeHoverBrush}"/>
+                            </MultiTrigger>
+                            <MultiTrigger>
+                                <MultiTrigger.Conditions>
+                                    <Condition Property="IsReadOnly" Value="False"/>
+                                    <Condition Property="IsKeyboardFocusWithin" Value="True"/>
+                                </MultiTrigger.Conditions>
+                                <Setter TargetName="Surface" Property="Background" Value="{DynamicResource ThemeButtonBrush}"/>
+                                <Setter TargetName="Surface" Property="BorderBrush" Value="#989898"/>
+                                <Setter Property="BorderThickness" Value="2"/>
+                            </MultiTrigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+            <EventSetter Event="PreviewTextInput" Handler="TimeField_PreviewTextInput"/>
+            <EventSetter Event="PreviewKeyDown" Handler="TimeField_PreviewKeyDown"/>
+            <EventSetter Event="PreviewMouseWheel" Handler="TimeField_PreviewMouseWheel"/>
+            <EventSetter Event="GotKeyboardFocus" Handler="TimeField_GotKeyboardFocus"/>
+        </Style>
+
+        <Style x:Key="Unit" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="{DynamicResource Muted}"/>
+            <Setter Property="HorizontalAlignment" Value="Center"/>
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="Margin" Value="0,3,0,0"/>
+        </Style>
+
+        <Style x:Key="Colon" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="{DynamicResource Muted}"/>
+            <Setter Property="FontFamily" Value="./Fonts/#DM Sans, Segoe UI"/>
+            <Setter Property="FontSize" Value="41"/>
+            <Setter Property="HorizontalAlignment" Value="Center"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+            <Setter Property="Margin" Value="0,0,0,4"/>
+        </Style>
+
+        <Style x:Key="Setting" TargetType="CheckBox">
+            <Setter Property="Foreground" Value="{DynamicResource ThemeTextBrush}"/>
+            <Setter Property="Margin" Value="0,0,0,6"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="CheckBox">
+                        <Border x:Name="SettingRow" Background="Transparent" CornerRadius="8" Padding="8,9">
+                            <DockPanel>
+                                <Border x:Name="Switch" DockPanel.Dock="Right" Width="38" Height="22"
+                                        Margin="12,0,0,0" BorderBrush="#666666" BorderThickness="1"
+                                        Background="#242424" CornerRadius="11">
+                                    <Ellipse x:Name="Dot" Width="14" Height="14" Margin="3,0"
+                                             HorizontalAlignment="Left" Fill="#B3B3B3"/>
+                                </Border>
+                                <ContentPresenter VerticalAlignment="Center" RecognizesAccessKey="True"/>
+                            </DockPanel>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="SettingRow" Property="Background" Value="{DynamicResource ThemeHoverBrush}"/>
+                            </Trigger>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="Switch" Property="Background" Value="{StaticResource Accent}"/>
+                                <Setter TargetName="Dot" Property="Fill" Value="#000000"/>
+                                <Setter TargetName="Dot" Property="HorizontalAlignment" Value="Right"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="DelayChoice" TargetType="ListBoxItem">
+            <Setter Property="Foreground" Value="{DynamicResource Muted}"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ListBoxItem">
+                        <Border x:Name="Choice" Background="#181818" BorderBrush="#333333" BorderThickness="1"
+                                Margin="0,0,6,4" Padding="9,5" CornerRadius="8">
+                            <ContentPresenter/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Choice" Property="Background" Value="{DynamicResource ThemeHoverBrush}"/>
+                            </Trigger>
+                            <Trigger Property="IsSelected" Value="True">
+                                <Setter TargetName="Choice" Property="BorderBrush" Value="#989898"/>
+                                <Setter Property="Foreground" Value="{DynamicResource ThemeTextBrush}"/>
+                            </Trigger>
+                            <Trigger Property="IsKeyboardFocused" Value="True">
+                                <Setter TargetName="Choice" Property="BorderBrush" Value="White"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="TrackTime" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="{DynamicResource Muted}"/>
+            <Setter Property="FontSize" Value="14"/>
+            <Setter Property="MinWidth" Value="38"/>
+            <Setter Property="Typography.NumeralAlignment" Value="Tabular"/>
+        </Style>
+
+        <PathGeometry x:Key="PlaybackPlayShape"
+                      Figures="M 2,3 Q 2,0.8 4,2 L 18,10 Q 20,11 18,12 L 4,20 Q 2,21.2 2,19 Z"/>
+        <GeometryGroup x:Key="PlaybackPauseShape">
+            <RectangleGeometry Rect="0,0,6,20" RadiusX="1.2" RadiusY="1.2"/>
+            <RectangleGeometry Rect="12,0,6,20" RadiusX="1.2" RadiusY="1.2"/>
+        </GeometryGroup>
+        <GeometryGroup x:Key="PlaybackSkipShape">
+            <RectangleGeometry Rect="0,0,4,17" RadiusX="1" RadiusY="1"/>
+            <PathGeometry Figures="M 20,0.5 Q 22,-0.5 22,1.5 L 22,15.5 Q 22,17.5 20,16.5 L 6,9.7 Q 4,8.5 6,7.3 Z"/>
+        </GeometryGroup>
+
+        <Style x:Key="PlaybackGlyph" TargetType="Path">
+            <Setter Property="Width" Value="22"/>
+            <Setter Property="Height" Value="22"/>
+            <Setter Property="Stretch" Value="Uniform"/>
+            <Setter Property="Fill" Value="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"/>
+        </Style>
+
+        <Style x:Key="PlaybackButton" TargetType="Button">
+            <Setter Property="Width" Value="40"/>
+            <Setter Property="Height" Value="40"/>
+            <Setter Property="Foreground" Value="{DynamicResource Muted}"/>
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="BorderBrush" Value="Transparent"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Surface" Background="{TemplateBinding Background}" CornerRadius="24"
+                                BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="2">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Surface" Property="Opacity" Value="0.85"/>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="Surface" Property="Opacity" Value="0.65"/>
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter TargetName="Surface" Property="Opacity" Value="0.38"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="TrackSeek" TargetType="Slider">
+            <Setter Property="Height" Value="22"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+            <Setter Property="IsMoveToPointEnabled" Value="True"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Slider">
+                        <Grid Background="Transparent">
+                            <Border x:Name="Rail" Margin="7,0" Height="8" VerticalAlignment="Center"
+                                    CornerRadius="4" Background="#454545"/>
+                            <Track x:Name="PART_Track">
+                                <Track.DecreaseRepeatButton>
+                                    <RepeatButton Command="Slider.DecreaseLarge" Focusable="False">
+                                        <RepeatButton.Template>
+                                            <ControlTemplate TargetType="RepeatButton">
+                                                <Grid Background="Transparent">
+                                                    <Border Height="8" Margin="7,0,0,0" VerticalAlignment="Center"
+                                                            Background="{StaticResource Accent}" CornerRadius="4"/>
+                                                </Grid>
+                                            </ControlTemplate>
+                                        </RepeatButton.Template>
+                                    </RepeatButton>
+                                </Track.DecreaseRepeatButton>
+                                <Track.Thumb>
+                                    <Thumb x:Name="SeekThumb" Width="14" Height="22">
+                                        <Thumb.Template>
+                                            <ControlTemplate TargetType="Thumb">
+                                                <Grid Background="Transparent">
+                                                    <Ellipse Width="14" Height="14" Fill="White"/>
+                                                </Grid>
+                                            </ControlTemplate>
+                                        </Thumb.Template>
+                                    </Thumb>
+                                </Track.Thumb>
+                                <Track.IncreaseRepeatButton>
+                                    <RepeatButton Command="Slider.IncreaseLarge" Focusable="False">
+                                        <RepeatButton.Template>
+                                            <ControlTemplate TargetType="RepeatButton">
+                                                <Grid Background="Transparent"/>
+                                            </ControlTemplate>
+                                        </RepeatButton.Template>
+                                    </RepeatButton>
+                                </Track.IncreaseRepeatButton>
+                            </Track>
+                        </Grid>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter TargetName="SeekThumb" Property="Opacity" Value="0"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+    </Window.Resources>
+
+    <Grid Background="{DynamicResource CanvasBrush}">
+        <Grid x:Name="TimerPage" Margin="24,19,24,19">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="*"/>
+                <RowDefinition Height="Auto"/>
+            </Grid.RowDefinitions>
+
+            <ScrollViewer x:Name="MainContent" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"
+                          Focusable="False" Padding="0,0,0,12">
+                <StackPanel>
+                    <Border x:Name="TimerCard" Background="{DynamicResource CardBrush}" BorderBrush="{DynamicResource ThemeEdgeBrush}"
+                            BorderThickness="1" CornerRadius="18" Padding="12,16" Margin="0,0,0,14">
+                        <StackPanel x:Name="CountdownArea" HorizontalAlignment="Center" VerticalAlignment="Center"
+                                    Margin="0,0,0,2">
+                            <TextBlock x:Name="TimerState" Text="Set duration" Foreground="{DynamicResource Muted}"
+                                       FontWeight="SemiBold" HorizontalAlignment="Center" Margin="0,0,0,3"/>
+                            <Grid KeyboardNavigation.TabNavigation="Continue">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="106"/>
+                                    <ColumnDefinition Width="19"/>
+                                    <ColumnDefinition Width="106"/>
+                                    <ColumnDefinition Width="19"/>
+                                    <ColumnDefinition Width="106"/>
+                                </Grid.ColumnDefinitions>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="Auto"/>
+                                </Grid.RowDefinitions>
+
+                                <TextBox x:Name="Hours" Style="{StaticResource TimeField}" Text="00"
+                                         AutomationProperties.Name="Hours"/>
+                                <TextBlock Grid.Row="1" Text="Hours" Style="{StaticResource Unit}"/>
+                                <TextBlock Grid.Column="1" Text=":" Style="{StaticResource Colon}"/>
+
+                                <TextBox x:Name="Minutes" Grid.Column="2" Style="{StaticResource TimeField}" Text="45"
+                                         AutomationProperties.Name="Minutes"/>
+                                <TextBlock Grid.Row="1" Grid.Column="2" Text="Minutes" Style="{StaticResource Unit}"/>
+                                <TextBlock Grid.Column="3" Text=":" Style="{StaticResource Colon}"/>
+
+                                <TextBox x:Name="Seconds" Grid.Column="4" Style="{StaticResource TimeField}" Text="00"
+                                         AutomationProperties.Name="Seconds"/>
+                                <TextBlock Grid.Row="1" Grid.Column="4" Text="Seconds" Style="{StaticResource Unit}"/>
+                            </Grid>
+
+                            <ProgressBar x:Name="TimerProgress" Height="3" Margin="4,14,4,0"
+                                         Maximum="1" Background="{DynamicResource ThemeEdgeBrush}" Foreground="{StaticResource Accent}"
+                                         BorderThickness="0" Focusable="False" AutomationProperties.Name="Time elapsed"/>
+
+                            <StackPanel x:Name="Presets" Orientation="Horizontal" HorizontalAlignment="Center"
+                                        Margin="0,16,0,0">
+                                <Button Style="{StaticResource Button}" Height="30" Tag="15" Content="15 min" Click="Preset_Click"/>
+                                <Button Style="{StaticResource Button}" Height="30" Tag="30" Content="30 min" Click="Preset_Click" Margin="8,0"/>
+                                <Button Style="{StaticResource Button}" Height="30" Tag="60" Content="1 hour" Click="Preset_Click"/>
+                            </StackPanel>
+                            <TextBlock x:Name="InputError" Foreground="{DynamicResource Muted}" FontSize="12"
+                                       Height="18" Margin="0,5,0,0" TextAlignment="Center"
+                                       AutomationProperties.LiveSetting="Polite"/>
+                        </StackPanel>
+
+                    </Border>
+                    <Grid x:Name="PlaybackLayout">
+                        <Grid.RowDefinitions>
+                            <RowDefinition x:Name="PlaybackRow" Height="250"/>
+                            <RowDefinition x:Name="PlaybackRowGap" Height="0"/>
+                            <RowDefinition x:Name="ExtraLyricsRow" Height="0"/>
+                        </Grid.RowDefinitions>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition x:Name="PlaybackColumn" Width="10*"/>
+                            <ColumnDefinition x:Name="PlaybackColumnGap" Width="14"/>
+                            <ColumnDefinition x:Name="LyricsColumn" Width="11*"/>
+                        </Grid.ColumnDefinitions>
+                    <Border x:Name="PlaybackCard" Background="{DynamicResource CardBrush}" BorderBrush="{DynamicResource ThemeEdgeBrush}" BorderThickness="1" CornerRadius="18" Padding="22,18">
+                        <Grid VerticalAlignment="Center"><Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition x:Name="TransportColumn" Width="0"/></Grid.ColumnDefinitions>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                            </Grid.RowDefinitions>
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <Border x:Name="AlbumCover" Width="104" Height="104" Background="#242424" CornerRadius="12">
+                                    <Grid>
+                                        <TextBlock Text="&#xE8D6;" Style="{StaticResource Icon}" FontSize="32"
+                                                   Foreground="{DynamicResource Muted}" HorizontalAlignment="Center"/>
+                                        <Border CornerRadius="10">
+                                            <Border.Background>
+                                                <ImageBrush x:Name="TrackCover" Stretch="UniformToFill"/>
+                                            </Border.Background>
+                                        </Border>
+                                    </Grid>
+                                </Border>
+                                <StackPanel Grid.Column="1" Margin="22,0,0,0" VerticalAlignment="Center">
+                                    <TextBlock x:Name="TrackSource" Text="Spotify" Foreground="{DynamicResource Muted}"
+                                               FontSize="12" FontWeight="Bold"/>
+                                    <TextBlock x:Name="TrackTitle" Text="Nothing playing" FontSize="30" FontWeight="Bold"
+                                               TextTrimming="CharacterEllipsis" ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}"
+                                               AutomationProperties.LiveSetting="Polite"/>
+                                    <TextBlock x:Name="TrackArtist" Text="Play a track in the Spotify desktop app"
+                                               Foreground="{DynamicResource Muted}" FontSize="15" TextTrimming="CharacterEllipsis"
+                                               ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}"/>
+
+                                <TextBlock x:Name="TrackAlbum" Foreground="{DynamicResource Muted}" FontSize="12" Margin="0,4,0,0" TextTrimming="CharacterEllipsis" ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}"/>
+                                </StackPanel>
+                            </Grid>
+                            <Grid x:Name="TrackTimeline" Grid.Row="1" Margin="0,12,0,0" Opacity="0.48">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <TextBlock x:Name="TrackElapsed" Text="—:—" Style="{StaticResource TrackTime}" TextAlignment="Left" VerticalAlignment="Center"/>
+                                <Slider x:Name="TrackProgress" Grid.Column="1" Margin="10,0" Maximum="1"
+                                        IsEnabled="False" Style="{StaticResource TrackSeek}"
+                                        ValueChanged="TrackProgress_ValueChanged" Thumb.DragStarted="TrackProgress_DragStarted"
+                                        Thumb.DragCompleted="TrackProgress_DragCompleted"
+                                        AutomationProperties.Name="Spotify playback position"/>
+                                <TextBlock x:Name="TrackDuration" Grid.Column="2" Text="—:—" Style="{StaticResource TrackTime}" TextAlignment="Right" VerticalAlignment="Center"/>
+                            </Grid>
+                            <StackPanel x:Name="TransportButtons" Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,12,0,0">
+                                <Button x:Name="SpotifyPrevious" IsEnabled="False" VerticalAlignment="Center"
+                                        Style="{StaticResource PlaybackButton}" ToolTip="Previous track"
+                                        AutomationProperties.Name="Previous Spotify track" Click="SpotifyPrevious_Click">
+                                    <Path Style="{StaticResource PlaybackGlyph}" Data="{StaticResource PlaybackSkipShape}"/>
+                                </Button>
+                                <Button x:Name="SpotifyToggle" Width="48" Height="48" Margin="16,0"
+                                        IsEnabled="False" Background="White" Foreground="#000000"
+                                        Style="{StaticResource PlaybackButton}" ToolTip="Play Spotify"
+                                        AutomationProperties.Name="Play Spotify" Click="SpotifyToggle_Click">
+                                    <Path x:Name="SpotifyToggleIcon" Style="{StaticResource PlaybackGlyph}" Width="18" Height="20" Margin="2,0,0,0"
+                                          Data="{StaticResource PlaybackPlayShape}"/>
+                                </Button>
+                                <Button x:Name="SpotifyNext" IsEnabled="False" VerticalAlignment="Center"
+                                        Style="{StaticResource PlaybackButton}" ToolTip="Next track"
+                                        AutomationProperties.Name="Next Spotify track" Click="SpotifyNext_Click">
+                                    <Path Style="{StaticResource PlaybackGlyph}" Data="{StaticResource PlaybackSkipShape}" RenderTransformOrigin="0.5,0.5">
+                                        <Path.RenderTransform>
+                                            <ScaleTransform ScaleX="-1"/>
+                                        </Path.RenderTransform>
+                                    </Path>
+                                </Button>
+                            </StackPanel>
+                        </Grid>
+                    </Border>
+                    <Border x:Name="LyricsCard" Grid.Column="2" Background="{DynamicResource GlassBrush}"
+                            BorderBrush="{DynamicResource GlassEdgeBrush}" BorderThickness="1"
+                            CornerRadius="18" Padding="22,17" ClipToBounds="True">
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="*"/>
+                            </Grid.RowDefinitions>
+                            <DockPanel>
+                                <Button x:Name="ExpandLyrics" DockPanel.Dock="Right" Width="34" Height="30" Margin="10,0,0,0" Padding="0" Style="{StaticResource Button}" ToolTip="Expand lyrics" AutomationProperties.Name="Expand lyrics" Click="ExpandLyrics_Click"><TextBlock x:Name="ExpandIcon" Style="{StaticResource Icon}" Text="&#xE740;"/></Button>
+                                <Button x:Name="StackPlayback" DockPanel.Dock="Right" Width="34" Height="30" Margin="8,0,0,0" Padding="0" Style="{StaticResource Button}" ToolTip="Put playback above lyrics" AutomationProperties.Name="Put playback above lyrics" Click="StackPlayback_Click">
+                                    <StackPanel x:Name="LayoutIcon" Orientation="Vertical" HorizontalAlignment="Center" VerticalAlignment="Center">
+                                        <Border Width="13" Height="4" BorderThickness="1" CornerRadius="1" BorderBrush="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"/>
+                                        <Border Width="13" Height="7" Margin="0,2,0,0" BorderThickness="1" CornerRadius="1" BorderBrush="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"/>
+                                    </StackPanel>
+                                </Button>
+                                <Button x:Name="SyncLyrics" DockPanel.Dock="Right" Style="{StaticResource Button}" Content="Sync lyrics" Height="30" Margin="8,0,0,0" Visibility="Collapsed" Click="SyncLyrics_Click"/>
+                                <TextBlock x:Name="LyricsHeading" Text="Lyrics" FontSize="16" FontWeight="Bold"/>
+                            </DockPanel>
+                            <Grid Grid.Row="1" Margin="0,8,0,0" ClipToBounds="True">
+                                <ScrollViewer x:Name="LyricScroll" VerticalScrollBarVisibility="Hidden"
+                                              HorizontalScrollBarVisibility="Disabled" Visibility="Collapsed"
+                                              PanningMode="VerticalOnly" SizeChanged="LyricScroll_SizeChanged"
+                                              PreviewMouseWheel="LyricScroll_PreviewMouseWheel" PreviewKeyDown="LyricsNavigation_KeyDown" ManipulationDelta="LyricsPan"
+                                              AutomationProperties.Name="Song lyrics">
+                                    <StackPanel x:Name="LyricLines" HorizontalAlignment="Center"/>
+                                </ScrollViewer>
+                                <StackPanel x:Name="LyricsPlaceholder" VerticalAlignment="Center" HorizontalAlignment="Center">
+                                    <TextBlock x:Name="LyricsMessage" Text="Play a track in Spotify Desktop to see lyrics."
+                                               TextAlignment="Center" TextWrapping="Wrap" FontSize="16"
+                                               Foreground="{DynamicResource Muted}" AutomationProperties.LiveSetting="Polite"/>
+                                    <Button x:Name="RetryLyrics" Content="Retry" Style="{StaticResource Button}" Height="34"
+                                            HorizontalAlignment="Center" Margin="0,12,0,0"
+                                            Visibility="Collapsed" Click="RetryLyrics_Click"/>
+                                </StackPanel>
+                            </Grid>
+                        </Grid>
+                    </Border>
+                    </Grid>
+                </StackPanel>
+            </ScrollViewer>
+
+            <Border x:Name="TimerFooter" Grid.Row="1" BorderBrush="{DynamicResource ThemeEdgeBrush}" BorderThickness="0,1,0,0" Padding="0,11,0,0">
+                <DockPanel LastChildFill="False" KeyboardNavigation.TabNavigation="Continue">
+                    <Button x:Name="ToggleTimer" DockPanel.Dock="Left" Content="Hide timer" Height="42" MinWidth="110"
+                            VerticalAlignment="Top" Margin="0,0,6,0" Style="{StaticResource Button}" Click="ToggleTimer_Click"/>
+                    <Button x:Name="ThemeButton" DockPanel.Dock="Left" Height="42" Content="_Themes"
+                            VerticalAlignment="Top" Margin="0,0,6,0" Style="{StaticResource Button}" Click="ThemeButton_Click">
+                        <Button.ContextMenu>
+                            <ContextMenu Placement="Top" VerticalOffset="-8" MinWidth="222" Padding="6"
+                                         Background="{DynamicResource ThemeButtonBrush}" Foreground="{DynamicResource ThemeTextBrush}"
+                                         BorderBrush="{DynamicResource ThemeEdgeBrush}" BorderThickness="1"
+                                         ItemContainerStyle="{StaticResource ThemeChoice}" FontSize="14">
+                                <ContextMenu.Template>
+                                    <ControlTemplate TargetType="ContextMenu">
+                                        <Border Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
+                                                BorderThickness="{TemplateBinding BorderThickness}" Padding="{TemplateBinding Padding}" CornerRadius="12">
+                                            <ItemsPresenter KeyboardNavigation.DirectionalNavigation="Cycle"/>
+                                        </Border>
+                                    </ControlTemplate>
+                                </ContextMenu.Template>
+                                <MenuItem Header="Classic Black" IsCheckable="True" Click="ThemeChoice_Click"/>
+                                <MenuItem Header="Midnight" IsCheckable="True" Click="ThemeChoice_Click"/>
+                                <MenuItem Header="Ember" IsCheckable="True" Click="ThemeChoice_Click"/>
+                                <MenuItem Header="Amethyst" IsCheckable="True" Click="ThemeChoice_Click"/>
+                                <MenuItem Header="Frost" IsCheckable="True" Click="ThemeChoice_Click"/>
+                                <MenuItem Header="Liquid Glass White" IsCheckable="True" Click="ThemeChoice_Click"/>
+                                <MenuItem Header="Liquid Glass Black" IsCheckable="True" Click="ThemeChoice_Click"/>
+                            </ContextMenu>
+                        </Button.ContextMenu>
+                    </Button>
+                    <WrapPanel DockPanel.Dock="Right" HorizontalAlignment="Right">
+                        <Button x:Name="PrimaryAction" Height="42" AutomationProperties.Name="Start timer"
+                                Style="{StaticResource PrimaryButton}" Click="PrimaryAction_Click">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock x:Name="PrimaryIcon" Style="{StaticResource Icon}" Text="&#xE768;" Margin="0,0,8,0"/>
+                                <AccessText x:Name="PrimaryLabel" Text="_Start timer" VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </Button>
+                        <Button x:Name="ResetAction" Height="42" Margin="8,0,0,0"
+                                Style="{StaticResource Button}" Content="_Reset" IsEnabled="False" Click="Reset_Click"/>
+                        <Button x:Name="ScreenOffButton" Height="42" Margin="8,0,0,0" Style="{StaticResource Button}"
+                                ToolTip="Turn off the display after 1.5 seconds" AutomationProperties.Name="Screen off" Click="ScreenOff_Click">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Style="{StaticResource Icon}" Text="&#xE7F4;" Margin="0,0,8,0"/>
+                                <TextBlock Text="Screen off" VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </Button>
+                        <Button x:Name="SettingsButton" Width="42" Height="42" Margin="8,0,0,0"
+                                Padding="0" Style="{StaticResource Button}" ToolTip="Settings"
+                                AutomationProperties.Name="Settings" Click="Settings_Click">
+                            <TextBlock Style="{StaticResource Icon}" Text="&#xE713;"/>
+                        </Button>
+                    </WrapPanel>
+                </DockPanel>
+            </Border>
+        </Grid>
+
+        <Grid x:Name="SettingsPage" Visibility="Collapsed" Margin="24,19,24,19">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
+            </Grid.RowDefinitions>
+            <DockPanel>
+                <Button x:Name="BackButton" DockPanel.Dock="Left" Width="36" Height="34" Padding="0"
+                        Style="{StaticResource Button}" ToolTip="Back to timer" AutomationProperties.Name="Back to timer"
+                        Margin="0,0,12,0" Click="Back_Click">
+                    <TextBlock Style="{StaticResource Icon}" Text="&#xE72B;"/>
+                </Button>
+                <TextBlock Text="Settings" FontSize="19" FontWeight="SemiBold" VerticalAlignment="Center"/>
+            </DockPanel>
+            <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" Margin="0,18,0,0">
+                <StackPanel MaxWidth="600" HorizontalAlignment="Left">
+                    <TextBlock Text="Display and end actions" FontSize="16" FontWeight="Bold" Margin="8,0,0,8"/>
+                    <CheckBox x:Name="AutoScreenOffSetting" Style="{StaticResource Setting}"
+                              Content="Turn off the display after the timer starts"/>
+                    <StackPanel Margin="8,1,0,12">
+                        <TextBlock Text="Screen-off delay" Foreground="{DynamicResource Muted}" Margin="0,0,0,7"/>
+                        <ListBox x:Name="ScreenOffDelaySetting" Background="Transparent" BorderThickness="0" Padding="0"
+                                 ItemContainerStyle="{StaticResource DelayChoice}" ItemStringFormat="{}{0} s"
+                                 ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                                 AutomationProperties.Name="Screen-off delay in seconds">
+                            <ListBox.Template>
+                                <ControlTemplate TargetType="ListBox">
+                                    <ItemsPresenter/>
+                                </ControlTemplate>
+                            </ListBox.Template>
+                            <ListBox.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <WrapPanel/>
+                                </ItemsPanelTemplate>
+                            </ListBox.ItemsPanel>
+                        </ListBox>
+                    </StackPanel>
+                    <CheckBox x:Name="CloseSpotifySetting" Style="{StaticResource Setting}"
+                              ToolTip="Spotify must close before Windows shuts down." ToolTipService.ShowOnDisabled="True"
+                              Content="Close Spotify when the timer ends"/>
+                    <CheckBox x:Name="ShutdownSetting" Style="{StaticResource Setting}"
+                              Content="Shut down Windows when the timer ends"/>
+                    <TextBlock Text="Startup" FontSize="16" FontWeight="Bold" Margin="8,0,0,8"/>
+                    <CheckBox x:Name="StartMinimizedSetting" Style="{StaticResource Setting}" Content="Start minimized"/>
+                    <CheckBox x:Name="RememberDurationSetting" Style="{StaticResource Setting}" Content="Remember the previous duration"/>
+                    <TextBlock Text="Lyric timing" FontSize="16" FontWeight="Bold" Margin="8,16,0,8"/>
+                    <TextBlock x:Name="LyricTimingTrack" Foreground="{DynamicResource Muted}" TextWrapping="Wrap" Margin="8,0,0,8"/>
+                    <WrapPanel x:Name="LyricTimingControls" Margin="8,0,0,6" IsEnabled="False">
+                        <Button Content="−0.5 s" AutomationProperties.Name="Show lyrics half a second earlier"
+                                Style="{StaticResource Button}" Height="34" Tag="-500" Click="AdjustLyricTiming_Click"/>
+                        <TextBlock x:Name="LyricTimingValue" Text="0.0 s" MinWidth="96" TextAlignment="Center"
+                                   VerticalAlignment="Center" AutomationProperties.LiveSetting="Polite"/>
+                        <Button x:Name="DelayLyrics" Content="+0.5 s" AutomationProperties.Name="Show lyrics half a second later"
+                                Style="{StaticResource Button}" Height="34" Tag="500" Click="AdjustLyricTiming_Click"/>
+                        <Button x:Name="ResetLyricTiming" Content="Reset timing" Style="{StaticResource Button}"
+                                Height="34" Margin="8,0,0,0" Click="AdjustLyricTiming_Click"/>
+                    </WrapPanel>
+                    <TextBlock x:Name="SettingsMessage" Foreground="{DynamicResource ThemeErrorBrush}" TextWrapping="Wrap" Margin="8,5,0,0"
+                               AutomationProperties.LiveSetting="Polite"/>
+                </StackPanel>
+            </ScrollViewer>
+        </Grid>
+    </Grid>
+</Window>
+
