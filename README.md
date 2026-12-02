@@ -4,7 +4,7 @@ Sleepify is a Windows sleep timer for Spotify Desktop. Set a countdown, follow s
 
 ## Download
 
-Open [Releases](https://github.com/kazki67/sleepify/releases), expand **Assets**, and download **Sleepify-2.0.0-win-x64.exe**. The standalone EXE includes the .NET runtime. Open Spotify Desktop and play a track to use the player controls and lyrics.
+Open [Releases](https://github.com/kazki67/sleepify/releases), expand **Assets**, and download **Sleepify-2.0.0-win-x64-requires-dotnet.zip**. Extract the ZIP and open the EXE. This build requires the [Microsoft .NET 10 Desktop Runtime for Windows x64](https://dotnet.microsoft.com/en-us/download/dotnet/10.0). Open Spotify Desktop and play a track to use the player controls and lyrics.
 
 ## Features
 
